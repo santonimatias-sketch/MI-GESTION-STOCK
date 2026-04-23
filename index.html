@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Gestión de Stock - Nivel 2</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; background-color: #e9ecef; }
+        .contenedor { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        h2 { color: #333; text-align: center; }
+        input { margin-bottom: 15px; display: block; padding: 10px; width: 100%; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
+        button { background-color: #007bff; color: white; border: none; padding: 12px; cursor: pointer; width: 100%; border-radius: 5px; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        table { margin-top: 25px; width: 100%; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid #eee; padding: 12px; text-align: left; }
+        th { background-color: #f8f9fa; }
+        .btn-borrar { background-color: #dc3545; padding: 5px 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor">
+        <h2>📦 Mi Inventario</h2>
+        
+        <input type="text" id="nombreProducto" placeholder="Ej: Tornillos">
+        <input type="number" id="cantidadProducto" placeholder="Cantidad">
+        <button onclick="agregarAlStock()">Guardar en Stock</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cant.</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody id="listaStock"></tbody>
+        </table>
+        <button onclick="borrarTodo()" style="margin-top:20px; background-color:#6c757d;">Borrar Todo</button>
+    </div>
+
+    <script>
+        // 1. Al cargar la página, mostrar lo que ya esté guardado
+        document.addEventListener('DOMContentLoaded', mostrarStock);
+
+        function agregarAlStock() {
+            const nombre = document.getElementById('nombreProducto').value;
+            const cantidad = document.getElementById('cantidadProducto').value;
+
+            if(nombre === "" || cantidad === "") return alert("Completa los campos");
+
+            const producto = { nombre, cantidad };
+
+            // 2. Obtener lo que ya hay en LocalStorage, agregar el nuevo y volver a guardar
+            let inventario = JSON.parse(localStorage.getItem('miInventario')) || [];
+            inventario.push(producto);
+            localStorage.setItem('miInventario', JSON.stringify(inventario));
+
+            // Limpiar inputs y actualizar tabla
+            document.getElementById('nombreProducto').value = "";
+            document.getElementById('cantidadProducto').value = "";
+            mostrarStock();
+        }
+
+        function mostrarStock() {
+            const tabla = document.getElementById('listaStock');
+            tabla.innerHTML = ""; // Limpiar tabla antes de redibujar
+            
+            let inventario = JSON.parse(localStorage.getItem('miInventario')) || [];
+
+            inventario.forEach((prod, index) => {
+                const fila = tabla.insertRow();
+                fila.innerHTML = `
+                    <td>${prod.nombre}</td>
+                    <td>${prod.cantidad}</td>
+                    <td><button class="btn-borrar" onclick="eliminarUno(${index})">X</button></td>
+                `;
+            });
+        }
+
+        function eliminarUno(index) {
+            let inventario = JSON.parse(localStorage.getItem('miInventario'));
+            inventario.splice(index, 1); // Quitar el elemento de la lista
+            localStorage.setItem('miInventario', JSON.stringify(inventario));
+            mostrarStock();
+        }
+
+        function borrarTodo() {
+            if(confirm("¿Seguro quieres vaciar todo el stock?")) {
+                localStorage.removeItem('miInventario');
+                mostrarStock();
+            }
+        }
+    </script>
+
+</body>
+</html>
